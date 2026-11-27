@@ -44,6 +44,9 @@ jobs:
             TEST_STAFF_EMAIL: `qa.staff.${runId}@example.test`,
             TEST_STAFF_PASSWORD: randomBytes(24).toString('hex'),
           };
+          for (const key of ['TEST_EMPLOYEE_PASSWORD', 'TEST_STAFF_PASSWORD']) {
+            process.stdout.write(`::add-mask::${env[key]}\n`);
+          }
           fs.appendFileSync(
             process.env.GITHUB_ENV,
             Object.entries(env).map(([key, value]) => `${key}=${value}`).join('\n') + '\n',
@@ -55,11 +58,11 @@ jobs:
 
       - name: Run smoke tests on pull requests
         if: github.event_name == 'pull_request'
-        run: npx playwright test --config=playwright.config.ts --grep @smoke --workers=2
+        run: npx playwright test --config=playwright.config.ts --grep @smoke --workers=2 --output=test-results/playwright-output
 
       - name: Run full Playwright suite on pushes
         if: github.event_name == 'push'
-        run: npx playwright test --config=playwright.config.ts --workers=2
+        run: npx playwright test --config=playwright.config.ts --workers=2 --output=test-results/playwright-output
 
       - name: Upload Playwright HTML report
         if: always()
