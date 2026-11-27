@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"status":"In Progress"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 403 for employee status update', function () { pm.response.to.have.status(403); });
+      pm.test('Explains Support Staff-only status permission', function () {
+        pm.expect(pm.response.json().error).to.include('support staff');
+      });
+    language: text/javascript
+order: 17000

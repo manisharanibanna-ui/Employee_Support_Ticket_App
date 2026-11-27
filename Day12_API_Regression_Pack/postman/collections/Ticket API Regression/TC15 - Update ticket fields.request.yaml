@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"title":"QA regression ticket updated","priority":"High"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 200 for valid ticket update', function () { pm.response.to.have.status(200); });
+      pm.test('Returns updated title and priority', function () {
+        const body = pm.response.json();
+        pm.expect(body.message).to.eql('Ticket updated successfully.');
+        pm.expect(body.ticket.title).to.eql('QA regression ticket updated');
+        pm.expect(body.ticket.priority).to.eql('High');
+      });
+    language: text/javascript
+order: 15000

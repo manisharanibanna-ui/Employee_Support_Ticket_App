@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"content":"Synthetic follow-up comment on closed ticket."}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 201 for comment on a closed ticket', function () { pm.response.to.have.status(201); });
+      pm.test('Returns the closed-ticket follow-up comment', function () {
+        pm.expect(pm.response.json().comment.content).to.eql('Synthetic follow-up comment on closed ticket.');
+      });
+    language: text/javascript
+order: 30000

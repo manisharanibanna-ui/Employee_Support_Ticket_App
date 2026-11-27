@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Support Ticket - Employee Portal</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span>🎫 TicketDesk</span>
+      <span class="badge-role">New Ticket</span>
+    </div>
+    <div class="nav-user">
+      <span id="userName" class="user-name">Loading...</span>
+      <a href="/employee-dashboard.html" class="btn btn-outline">← Back to Dashboard</a>
+      <button id="logoutBtn" class="btn btn-outline">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    <div class="form-card">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">
+          Create Support Ticket
+        </h1>
+        <p style="color: #64748b; font-size: 0.95rem;">
+          Provide details about the issue you are experiencing. Mandatory fields are marked with an asterisk (<span style="color: #ef4444;">*</span>).
+        </p>
+      </div>
+
+      <!-- Notification Alerts -->
+      <div id="alertBox" class="alert" style="display: none;" role="alert"></div>
+
+      <form id="createTicketForm">
+        <!-- Title Input -->
+        <div class="form-group">
+          <label for="title">Ticket Title <span class="required">*</span></label>
+          <input 
+            type="text" 
+            id="title" 
+            class="form-input" 
+            maxlength="200" 
+            required 
+            placeholder="e.g. Cannot connect to office printer on 2nd floor"
+            autocomplete="off"
+          >
+          <div id="titleCounter" class="char-counter">0 / 200</div>
+        </div>
+
+        <!-- Category & Priority Row -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="category">Category <span class="required">*</span></label>
+            <select id="category" class="form-select" required>
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Network">Network</option>
+              <option value="Access">Access</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="priority">Priority <span class="required">*</span></label>
+            <select id="priority" class="form-select" required>
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Description Input -->
+        <div class="form-group">
+          <label for="description">Detailed Description <span class="required">*</span></label>
+          <textarea 
+            id="description" 
+            class="form-textarea" 
+            rows="6" 
+            required 
+            placeholder="Describe the problem, error messages received, steps to reproduce, or any relevant urgency details..."
+          ></textarea>
+        </div>
+
+        <!-- Lifecycle Notice -->
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; font-size: 0.85rem; color: #475569;">
+          ℹ️ <strong>Ticket Lifecycle:</strong> Your ticket will be automatically initialized with the status <strong>Open</strong>. Support staff will review, triage, and update the status accordingly. You can track progress and post comments from your dashboard.
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <a href="/employee-dashboard.html" class="btn btn-outline">Cancel</a>
+          <button type="submit" id="submitBtn" class="btn btn-primary">Submit Ticket</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="/js/createTicket.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/logout"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 200 for logout', function () { pm.response.to.have.status(200); });
+      pm.test('Confirms logout and login redirect', function () {
+        const body = pm.response.json();
+        pm.expect(body.message).to.eql('Logged out successfully.');
+        pm.expect(body.redirectUrl).to.eql('/login.html');
+      });
+    language: text/javascript
+order: 31000

@@ -1,0 +1,11 @@
+$kind: collection
+description: Day 12 QA04 regression pack for the Employee Support Ticket App. Run requests in order with the Collection Runner. Postman automatically stores and reuses the connect.sid session cookie for localhost.
+variables:
+  baseUrl: http://localhost:3000
+  ticketId: ""
+  testEmployeeEmail: qa.employee@example.test
+  testEmployeePassword: QaEmployee!2026
+  secondEmployeeEmail: qa.employee.scope@example.test
+  testSupportEmail: qa.support@example.test
+  testSupportPassword: QaSupport!2026
+  invalidTestEmail: qa.unknown@example.test

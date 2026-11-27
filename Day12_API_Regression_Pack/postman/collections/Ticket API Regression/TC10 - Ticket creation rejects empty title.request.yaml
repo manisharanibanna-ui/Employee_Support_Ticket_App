@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"title":"   ","description":"Synthetic validation test.","category":"Software","priority":"Low"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 400 for whitespace-only title', function () { pm.response.to.have.status(400); });
+      pm.test('Explains title validation failure', function () {
+        pm.expect(pm.response.json().error).to.include('Title is mandatory');
+      });
+    language: text/javascript
+order: 10000

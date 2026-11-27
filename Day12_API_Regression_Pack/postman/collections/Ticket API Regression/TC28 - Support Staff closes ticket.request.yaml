@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"status":"Closed"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 200 for Support Staff status update', function () { pm.response.to.have.status(200); });
+      pm.test('Persists Closed ticket status', function () {
+        const body = pm.response.json();
+        pm.expect(body.ticket.status).to.eql('Closed');
+        pm.expect(body.message).to.include('Closed');
+      });
+    language: text/javascript
+order: 28000

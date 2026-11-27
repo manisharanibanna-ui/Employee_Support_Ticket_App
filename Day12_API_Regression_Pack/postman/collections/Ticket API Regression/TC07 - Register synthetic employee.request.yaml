@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"name":"QA Regression Employee","email":"{{testEmployeeEmail}}","password":"{{testEmployeePassword}}","role":"Employee"}'
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('testEmployeeEmail', 'qa.employee.' + Date.now() + '@example.test');
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 201 for valid registration', function () { pm.response.to.have.status(201); });
+      pm.test('Returns the created Employee and redirect URL', function () {
+        const body = pm.response.json();
+        pm.expect(body.message).to.eql('Registration successful.');
+        pm.expect(body.user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));
+        pm.expect(body.user.role).to.eql('Employee');
+        pm.expect(body.redirectUrl).to.eql('/employee-dashboard.html');
+      });
+    language: text/javascript
+order: 7000

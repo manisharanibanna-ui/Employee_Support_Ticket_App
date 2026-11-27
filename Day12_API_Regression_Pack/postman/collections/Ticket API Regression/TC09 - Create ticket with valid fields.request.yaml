@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"title":"QA regression ticket","description":"Synthetic ticket for API regression coverage.","category":"Software","priority":"Medium"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 201 for valid ticket', function () { pm.response.to.have.status(201); });
+      pm.test('Returns a newly created Open ticket', function () {
+        const body = pm.response.json();
+        pm.expect(body.message).to.eql('Support ticket submitted successfully.');
+        pm.expect(body.ticket.id).to.exist;
+        pm.expect(body.ticket.title).to.eql('QA regression ticket');
+        pm.expect(body.ticket.category).to.eql('Software');
+        pm.expect(body.ticket.priority).to.eql('Medium');
+        pm.expect(body.ticket.status).to.eql('Open');
+        pm.collectionVariables.set('ticketId', String(body.ticket.id));
+      });
+    language: text/javascript
+order: 9000

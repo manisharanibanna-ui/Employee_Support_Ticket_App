@@ -1,0 +1,1122 @@
+{
+  "info": {
+    "_postman_id": "d25bb81f-21cb-49d4-ae94-4b79fb2bd5c9",
+    "name": "Ticket API Regression",
+    "description": "Day 12 QA04 regression pack for the Employee Support Ticket App. Run requests in order with the Collection Runner. Postman automatically stores and reuses the connect.sid session cookie for localhost.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TC01 - Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Reports healthy API status', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.status).to.eql('ok');",
+              "  pm.expect(body.message).to.include('API is running');",
+              "  pm.expect(body.timestamp).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC02 - Unauthenticated profile is denied",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('baseUrl'), function (error) {",
+              "  if (error) console.error('Could not clear cookies before unauthenticated test:', error);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 401 without a session', function () { pm.response.to.have.status(401); });",
+              "pm.test('Returns an authentication error', function () {",
+              "  pm.expect(pm.response.json().error).to.eql('Not authenticated.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "TC03 - Unauthenticated ticket list is denied",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('baseUrl'), function (error) {",
+              "  if (error) console.error('Could not clear cookies before unauthenticated test:', error);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 401 without a session', function () { pm.response.to.have.status(401); });",
+              "pm.test('Returns the middleware authentication error', function () {",
+              "  pm.expect(pm.response.json().error).to.include('Please log in');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/my-tickets"
+      }
+    },
+    {
+      "name": "TC04 - Login rejects missing fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"\",\"password\":\"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 400 for missing login fields', function () { pm.response.to.have.status(400); });",
+              "pm.test('Explains required login fields', function () {",
+              "  pm.expect(pm.response.json().error).to.eql('Both email and password are required.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC05 - Login rejects unknown synthetic user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{invalidTestEmail}}\",\"password\":\"{{testEmployeePassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 401 for unknown credentials', function () { pm.response.to.have.status(401); });",
+              "pm.test('Does not disclose whether the email exists', function () {",
+              "  pm.expect(pm.response.json().error).to.eql('Invalid email or password.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC06 - Registration rejects unsupported role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Invalid Role QA\",\"email\":\"{{invalidTestEmail}}\",\"password\":\"{{testEmployeePassword}}\",\"role\":\"Administrator\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 400 for unsupported role', function () { pm.response.to.have.status(400); });",
+              "pm.test('Lists the accepted roles', function () {",
+              "  pm.expect(pm.response.json().error).to.include('Employee');",
+              "  pm.expect(pm.response.json().error).to.include('Support Staff');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC07 - Register synthetic employee",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('testEmployeeEmail', 'qa.employee.' + Date.now() + '@example.test');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 201 for valid registration', function () { pm.response.to.have.status(201); });",
+              "pm.test('Returns the created Employee and redirect URL', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.message).to.eql('Registration successful.');",
+              "  pm.expect(body.user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));",
+              "  pm.expect(body.user.role).to.eql('Employee');",
+              "  pm.expect(body.redirectUrl).to.eql('/employee-dashboard.html');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"QA Regression Employee\",\"email\":\"{{testEmployeeEmail}}\",\"password\":\"{{testEmployeePassword}}\",\"role\":\"Employee\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "TC08 - Employee login succeeds",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{testEmployeeEmail}}\",\"password\":\"{{testEmployeePassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for valid employee credentials', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns Employee session details and redirect', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.message).to.eql('Login successful.');",
+              "  pm.expect(body.user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));",
+              "  pm.expect(body.user.role).to.eql('Employee');",
+              "  pm.expect(body.redirectUrl).to.eql('/employee-dashboard.html');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC09 - Create ticket with valid fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"QA regression ticket\",\"description\":\"Synthetic ticket for API regression coverage.\",\"category\":\"Software\",\"priority\":\"Medium\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 201 for valid ticket', function () { pm.response.to.have.status(201); });",
+              "pm.test('Returns a newly created Open ticket', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.message).to.eql('Support ticket submitted successfully.');",
+              "  pm.expect(body.ticket.id).to.exist;",
+              "  pm.expect(body.ticket.title).to.eql('QA regression ticket');",
+              "  pm.expect(body.ticket.category).to.eql('Software');",
+              "  pm.expect(body.ticket.priority).to.eql('Medium');",
+              "  pm.expect(body.ticket.status).to.eql('Open');",
+              "  pm.collectionVariables.set('ticketId', String(body.ticket.id));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC10 - Ticket creation rejects empty title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"   \",\"description\":\"Synthetic validation test.\",\"category\":\"Software\",\"priority\":\"Low\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 400 for whitespace-only title', function () { pm.response.to.have.status(400); });",
+              "pm.test('Explains title validation failure', function () {",
+              "  pm.expect(pm.response.json().error).to.include('Title is mandatory');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC11 - Employee retrieves own tickets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/my-tickets"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for authenticated employee', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns ticket list, stats, and current user', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.tickets).to.be.an('array');",
+              "  pm.expect(body.tickets.some(function (ticket) { return String(ticket.id) === pm.collectionVariables.get('ticketId'); })).to.eql(true);",
+              "  pm.expect(body.stats.total).to.be.a('number');",
+              "  pm.expect(body.user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC12 - Employee cannot retrieve global ticket queue",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/all"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 403 for employee role', function () { pm.response.to.have.status(403); });",
+              "pm.test('Explains Support Staff requirement', function () {",
+              "  pm.expect(pm.response.json().error).to.include('Support Staff');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC13 - Retrieve ticket details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for owner', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns ticket, comments, and current user', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(String(body.ticket.id)).to.eql(pm.collectionVariables.get('ticketId'));",
+              "  pm.expect(body.comments).to.be.an('array');",
+              "  pm.expect(body.user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC14 - Ticket details reject invalid ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/not-a-number"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 400 for invalid ticket ID', function () { pm.response.to.have.status(400); });",
+              "pm.test('Explains invalid ticket ID', function () {",
+              "  pm.expect(pm.response.json().error).to.eql('Invalid ticket ID.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC15 - Update ticket fields",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"QA regression ticket updated\",\"priority\":\"High\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for valid ticket update', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns updated title and priority', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.message).to.eql('Ticket updated successfully.');",
+              "  pm.expect(body.ticket.title).to.eql('QA regression ticket updated');",
+              "  pm.expect(body.ticket.priority).to.eql('High');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC16 - Update rejects invalid category",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"category\":\"InvalidCategory\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 400 for invalid category', function () { pm.response.to.have.status(400); });",
+              "pm.test('Lists accepted ticket categories', function () {",
+              "  pm.expect(pm.response.json().error).to.include('Hardware');",
+              "  pm.expect(pm.response.json().error).to.include('Other');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC17 - Employee cannot change ticket status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"In Progress\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 403 for employee status update', function () { pm.response.to.have.status(403); });",
+              "pm.test('Explains Support Staff-only status permission', function () {",
+              "  pm.expect(pm.response.json().error).to.include('support staff');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC18 - Add comment to own ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"content\":\"Synthetic QA regression comment.\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 201 for valid comment', function () { pm.response.to.have.status(201); });",
+              "pm.test('Returns created comment content', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.message).to.eql('Comment posted successfully.');",
+              "  pm.expect(body.comment.content).to.eql('Synthetic QA regression comment.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC19 - Reject empty comment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"content\":\"   \"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 400 for whitespace-only comment', function () { pm.response.to.have.status(400); });",
+              "pm.test('Explains comment validation failure', function () {",
+              "  pm.expect(pm.response.json().error).to.eql('Comment content cannot be empty.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC20 - Retrieve ticket comments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for comment list', function () { pm.response.to.have.status(200); });",
+              "pm.test('Includes the posted regression comment', function () {",
+              "  const comments = pm.response.json().comments;",
+              "  pm.expect(comments).to.be.an('array');",
+              "  pm.expect(comments.some(function (comment) { return comment.content === 'Synthetic QA regression comment.'; })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC21 - Register second synthetic employee",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('secondEmployeeEmail', 'qa.employee.scope.' + Date.now() + '@example.test');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 201 for second Employee registration', function () { pm.response.to.have.status(201); });",
+              "pm.test('Returns second employee identity', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.user.email).to.eql(pm.collectionVariables.get('secondEmployeeEmail'));",
+              "  pm.expect(body.user.role).to.eql('Employee');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"QA Scope Isolation Employee\",\"email\":\"{{secondEmployeeEmail}}\",\"password\":\"{{testEmployeePassword}}\",\"role\":\"Employee\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "TC22 - Employee cannot view another employee's ticket",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 403 for out-of-scope ticket', function () { pm.response.to.have.status(403); });",
+              "pm.test('Explains ticket ownership restriction', function () {",
+              "  pm.expect(pm.response.json().error).to.include('own tickets');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC23 - Employee cannot view another employee's comments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 403 for out-of-scope comments', function () { pm.response.to.have.status(403); });",
+              "pm.test('Explains comment ownership restriction', function () {",
+              "  pm.expect(pm.response.json().error).to.include('own tickets');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC24 - Employee login restores ticket owner session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{testEmployeeEmail}}\",\"password\":\"{{testEmployeePassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for owner login', function () { pm.response.to.have.status(200); });",
+              "pm.test('Restores the primary employee identity', function () {",
+              "  pm.expect(pm.response.json().user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC25 - Register synthetic Support Staff",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('testSupportEmail', 'qa.support.' + Date.now() + '@example.test');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 201 for Support Staff registration', function () { pm.response.to.have.status(201); });",
+              "pm.test('Returns Support Staff identity and redirect', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.user.email).to.eql(pm.collectionVariables.get('testSupportEmail'));",
+              "  pm.expect(body.user.role).to.eql('Support Staff');",
+              "  pm.expect(body.redirectUrl).to.eql('/support-dashboard.html');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"QA Regression Support\",\"email\":\"{{testSupportEmail}}\",\"password\":\"{{testSupportPassword}}\",\"role\":\"Support Staff\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "TC26 - Support Staff retrieves global ticket queue",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tickets/all"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for Support Staff', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns ticket queue, aggregate stats, and Support Staff user', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.tickets).to.be.an('array');",
+              "  pm.expect(body.tickets.some(function (ticket) { return String(ticket.id) === pm.collectionVariables.get('ticketId'); })).to.eql(true);",
+              "  pm.expect(body.stats.total).to.be.a('number');",
+              "  pm.expect(body.user.role).to.eql('Support Staff');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC27 - Support Staff status rejects invalid value",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"Pending\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 400 for unsupported status', function () { pm.response.to.have.status(400); });",
+              "pm.test('Lists the accepted status values', function () {",
+              "  const error = pm.response.json().error;",
+              "  pm.expect(error).to.include('Open');",
+              "  pm.expect(error).to.include('In Progress');",
+              "  pm.expect(error).to.include('Resolved');",
+              "  pm.expect(error).to.include('Closed');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC28 - Support Staff closes ticket",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"Closed\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for Support Staff status update', function () { pm.response.to.have.status(200); });",
+              "pm.test('Persists Closed ticket status', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.ticket.status).to.eql('Closed');",
+              "  pm.expect(body.message).to.include('Closed');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC29 - Closed ticket fields are immutable",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Attempted edit after close\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 409 for closed-ticket edit', function () { pm.response.to.have.status(409); });",
+              "pm.test('Explains closed-ticket immutability', function () {",
+              "  pm.expect(pm.response.json().error).to.include('Closed tickets cannot be edited');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC30 - Comments remain allowed on closed tickets",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"content\":\"Synthetic follow-up comment on closed ticket.\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 201 for comment on a closed ticket', function () { pm.response.to.have.status(201); });",
+              "pm.test('Returns the closed-ticket follow-up comment', function () {",
+              "  pm.expect(pm.response.json().comment.content).to.eql('Synthetic follow-up comment on closed ticket.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC31 - Logout destroys the session",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/logout"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200 for logout', function () { pm.response.to.have.status(200); });",
+              "pm.test('Confirms logout and login redirect', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.message).to.eql('Logged out successfully.');",
+              "  pm.expect(body.redirectUrl).to.eql('/login.html');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC32 - Profile is denied after logout",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 401 after logout', function () { pm.response.to.have.status(401); });",
+              "pm.test('Confirms no authenticated session remains', function () {",
+              "  pm.expect(pm.response.json().error).to.eql('Not authenticated.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "ticketId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testEmployeeEmail",
+      "value": "qa.employee@example.test",
+      "type": "string"
+    },
+    {
+      "key": "testEmployeePassword",
+      "value": "QaEmployee!2026",
+      "type": "string"
+    },
+    {
+      "key": "secondEmployeeEmail",
+      "value": "qa.employee.scope@example.test",
+      "type": "string"
+    },
+    {
+      "key": "testSupportEmail",
+      "value": "qa.support@example.test",
+      "type": "string"
+    },
+    {
+      "key": "testSupportPassword",
+      "value": "QaSupport!2026",
+      "type": "string"
+    },
+    {
+      "key": "invalidTestEmail",
+      "value": "qa.unknown@example.test",
+      "type": "string"
+    }
+  ]
+}

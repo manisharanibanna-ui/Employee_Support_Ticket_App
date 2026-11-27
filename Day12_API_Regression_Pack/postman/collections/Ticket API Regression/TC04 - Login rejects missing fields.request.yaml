@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email":"","password":""}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 400 for missing login fields', function () { pm.response.to.have.status(400); });
+      pm.test('Explains required login fields', function () {
+        pm.expect(pm.response.json().error).to.eql('Both email and password are required.');
+      });
+    language: text/javascript
+order: 4000

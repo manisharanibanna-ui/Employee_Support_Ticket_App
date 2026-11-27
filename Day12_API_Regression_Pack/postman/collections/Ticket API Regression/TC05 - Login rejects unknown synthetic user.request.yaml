@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email":"{{invalidTestEmail}}","password":"{{testEmployeePassword}}"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 401 for unknown credentials', function () { pm.response.to.have.status(401); });
+      pm.test('Does not disclose whether the email exists', function () {
+        pm.expect(pm.response.json().error).to.eql('Invalid email or password.');
+      });
+    language: text/javascript
+order: 5000

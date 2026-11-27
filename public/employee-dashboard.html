@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Dashboard - Support Tickets</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span>🎫 TicketDesk</span>
+      <span class="badge-role">Employee Portal</span>
+    </div>
+    <div class="nav-user">
+      <span id="userName" class="user-name">Loading...</span>
+      <a href="/create-ticket.html" class="btn btn-primary">+ New Ticket</a>
+      <button id="logoutBtn" class="btn btn-outline">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>My Support Tickets</h1>
+        <p>Monitor status, review updates, and collaborate on your submitted requests</p>
+      </div>
+      <a href="/create-ticket.html" class="btn btn-primary">+ Create Support Ticket</a>
+    </div>
+
+    <!-- Error Alert Banner -->
+    <div id="errorAlert" class="alert alert-danger" style="display: none;"></div>
+
+    <!-- Stats Cards Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Tickets</div>
+        <div id="statTotal" class="stat-value">0</div>
+      </div>
+      <div class="stat-card stat-open">
+        <div class="stat-label">Open</div>
+        <div id="statOpen" class="stat-value">0</div>
+      </div>
+      <div class="stat-card stat-inprogress">
+        <div class="stat-label">In Progress</div>
+        <div id="statInProgress" class="stat-value">0</div>
+      </div>
+      <div class="stat-card stat-resolved">
+        <div class="stat-label">Resolved</div>
+        <div id="statResolved" class="stat-value">0</div>
+      </div>
+      <div class="stat-card stat-closed">
+        <div class="stat-label">Closed</div>
+        <div id="statClosed" class="stat-value">0</div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Controls -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label for="statusFilter">Status Filter:</label>
+        <select id="statusFilter" class="filter-select">
+          <option value="All">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Closed">Closed</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by title, description or #ID...">
+      </div>
+    </div>
+
+    <!-- Tickets Table Card -->
+    <div id="tableCard" class="table-card" style="display: none;">
+      <table class="tickets-table">
+        <thead>
+          <tr>
+            <th style="width: 80px;">Ticket ID</th>
+            <th>Title & Description</th>
+            <th style="width: 120px;">Category</th>
+            <th style="width: 100px;">Priority</th>
+            <th style="width: 120px;">Status</th>
+            <th style="width: 140px;">Created Date</th>
+            <th style="width: 120px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="ticketsTableBody">
+          <!-- Dynamically populated via employeeDashboard.js -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="table-card empty-state" style="display: none;">
+      <h3>No tickets found</h3>
+      <p>You haven't submitted any support tickets yet or no tickets match your search filter.</p>
+      <a href="/create-ticket.html" class="btn btn-primary">+ Submit Your First Ticket</a>
+    </div>
+  </main>
+
+  <script src="/js/employeeDashboard.js"></script>
+</body>
+</html>

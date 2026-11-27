@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"name":"Invalid Role QA","email":"{{invalidTestEmail}}","password":"{{testEmployeePassword}}","role":"Administrator"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 400 for unsupported role', function () { pm.response.to.have.status(400); });
+      pm.test('Lists the accepted roles', function () {
+        pm.expect(pm.response.json().error).to.include('Employee');
+        pm.expect(pm.response.json().error).to.include('Support Staff');
+      });
+    language: text/javascript
+order: 6000

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"name":"QA Scope Isolation Employee","email":"{{secondEmployeeEmail}}","password":"{{testEmployeePassword}}","role":"Employee"}'
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('secondEmployeeEmail', 'qa.employee.scope.' + Date.now() + '@example.test');
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 201 for second Employee registration', function () { pm.response.to.have.status(201); });
+      pm.test('Returns second employee identity', function () {
+        const body = pm.response.json();
+        pm.expect(body.user.email).to.eql(pm.collectionVariables.get('secondEmployeeEmail'));
+        pm.expect(body.user.role).to.eql('Employee');
+      });
+    language: text/javascript
+order: 21000

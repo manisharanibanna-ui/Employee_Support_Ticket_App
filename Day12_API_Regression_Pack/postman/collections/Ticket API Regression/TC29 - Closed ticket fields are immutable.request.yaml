@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"title":"Attempted edit after close"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 409 for closed-ticket edit', function () { pm.response.to.have.status(409); });
+      pm.test('Explains closed-ticket immutability', function () {
+        pm.expect(pm.response.json().error).to.include('Closed tickets cannot be edited');
+      });
+    language: text/javascript
+order: 29000

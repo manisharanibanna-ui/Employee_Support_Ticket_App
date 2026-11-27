@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('Reports healthy API status', function () {
+        const body = pm.response.json();
+        pm.expect(body.status).to.eql('ok');
+        pm.expect(body.message).to.include('API is running');
+        pm.expect(body.timestamp).to.be.a('string');
+      });
+    language: text/javascript
+order: 1000

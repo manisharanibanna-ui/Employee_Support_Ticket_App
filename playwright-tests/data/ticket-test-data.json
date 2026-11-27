@@ -1,0 +1,23 @@
+{
+  "ticket": {
+    "description": "Synthetic Playwright regression ticket used only for QA.",
+    "category": "Software",
+    "priority": "Medium"
+  },
+  "categories": ["Hardware", "Network", "Access", "Other"],
+  "priorities": ["Low", "High"],
+  "invalid": {
+    "category": "UnsupportedCategory",
+    "priority": "Urgent",
+    "status": "Waiting"
+  },
+  "api": {
+    "invalidLogin": {
+      "email": "",
+      "password": ""
+    }
+  },
+  "comments": {
+    "staff": "Synthetic support update added by the Playwright regression suite."
+  }
+}

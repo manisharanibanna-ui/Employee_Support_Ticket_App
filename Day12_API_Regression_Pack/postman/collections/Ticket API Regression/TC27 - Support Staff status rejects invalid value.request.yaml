@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"status":"Pending"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 400 for unsupported status', function () { pm.response.to.have.status(400); });
+      pm.test('Lists the accepted status values', function () {
+        const error = pm.response.json().error;
+        pm.expect(error).to.include('Open');
+        pm.expect(error).to.include('In Progress');
+        pm.expect(error).to.include('Resolved');
+        pm.expect(error).to.include('Closed');
+      });
+    language: text/javascript
+order: 27000

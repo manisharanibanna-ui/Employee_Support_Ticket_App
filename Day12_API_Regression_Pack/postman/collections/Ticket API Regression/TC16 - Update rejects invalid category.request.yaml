@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"category":"InvalidCategory"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 400 for invalid category', function () { pm.response.to.have.status(400); });
+      pm.test('Lists accepted ticket categories', function () {
+        pm.expect(pm.response.json().error).to.include('Hardware');
+        pm.expect(pm.response.json().error).to.include('Other');
+      });
+    language: text/javascript
+order: 16000

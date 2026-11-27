@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket Details - Support System</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span>🎫 TicketDesk</span>
+      <span class="badge-role">Ticket Details</span>
+    </div>
+    <div class="nav-user">
+      <span id="userName" class="user-name">Loading...</span>
+      <a id="backLink" href="/employee-dashboard.html" class="btn btn-outline">← Back to Dashboard</a>
+      <button id="logoutBtn" class="btn btn-outline">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    <!-- Global Error Alert -->
+    <div id="alertBox" class="alert" style="display: none;" role="alert"></div>
+
+    <!-- Access Denied / Not Found Container -->
+    <div id="notFoundContainer" class="table-card empty-state" style="display: none;">
+      <h3 id="notFoundTitle">Ticket Not Found</h3>
+      <p id="notFoundMessage">The requested ticket does not exist or you do not have permission to view it.</p>
+      <a href="/employee-dashboard.html" class="btn btn-primary">Return to Your Dashboard</a>
+    </div>
+
+    <!-- Ticket Detail Card -->
+    <div id="detailContainer" style="display: none;">
+      <div class="detail-card">
+        <!-- Header Strip -->
+        <div class="detail-header">
+          <div class="detail-badges">
+            <span id="ticketIdBadge" class="badge badge-category" style="font-weight: 700; font-size: 0.85rem;">#--</span>
+            <span id="ticketCategoryBadge" class="badge badge-category">Category</span>
+            <span id="ticketPriorityBadge" class="badge">Priority</span>
+            <span id="ticketStatusBadge" class="badge">Status</span>
+          </div>
+          <h1 id="ticketTitle" class="detail-title">Loading Ticket Title...</h1>
+
+          <!-- Metadata Strip -->
+          <div class="meta-strip">
+            <div class="meta-item">
+              <span class="meta-label">Submitted By</span>
+              <span id="metaCreatedBy" class="meta-val">--</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Created Date</span>
+              <span id="metaCreatedDate" class="meta-val">--</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Last Updated</span>
+              <span id="metaUpdatedDate" class="meta-val">--</span>
+            </div>
+          </div>
+
+          <!-- Support Staff Status Controls (Visible strictly to Support Staff) -->
+          <div id="staffStatusCard" style="display: none; margin-top: 1.25rem; padding: 1.25rem; background-color: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <span style="font-weight: 700; color: #5b21b6; font-size: 0.9rem; display: block;">🛠️ Support Staff Status Controls</span>
+                <span style="font-size: 0.8rem; color: #6b21a8;">Transition ticket progress through its lifecycle</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <select id="statusSelect" class="filter-select" style="min-width: 140px; font-weight: 600;">
+                  <option value="Open">Open</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Closed">Closed</option>
+                </select>
+                <button id="updateStatusBtn" class="btn btn-primary" style="background-color: #7c3aed;">Update Status</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issue Description -->
+        <div>
+          <h2 class="section-heading">Problem Description</h2>
+          <div id="ticketDescription" class="ticket-description-box">
+            Loading issue description...
+          </div>
+        </div>
+      </div>
+
+      <!-- Discussion / Comments History Container -->
+      <div class="detail-card comments-container">
+        <h2 class="section-heading">
+          <span>Discussion & Updates</span>
+          <span id="commentsCount" style="font-size: 0.9rem; color: #64748b; font-weight: normal;">(0)</span>
+        </h2>
+
+        <div id="commentsList">
+          <!-- Dynamically populated via ticketDetail.js -->
+        </div>
+
+        <div id="noCommentsMsg" class="empty-state" style="padding: 2rem 1rem; display: none;">
+          <p style="margin-bottom: 0;">No comments or updates have been added to this ticket yet.</p>
+        </div>
+
+        <!-- Comment Submission Form (SPEC.md Scenario 7: Enabled on all statuses including Closed) -->
+        <form id="commentForm" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+          <div id="closedNotice" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.85rem; color: #475569;">
+            ℹ️ <strong>Note:</strong> This ticket is marked as <strong>Closed</strong>. Core ticket details are locked, but follow-up comments and inquiries remain allowed.
+          </div>
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label for="commentContent" style="font-size: 0.9rem; font-weight: 600; color: #334155; margin-bottom: 0.5rem; display: block;">
+              Add a Comment / Update
+            </label>
+            <textarea 
+              id="commentContent" 
+              class="form-textarea" 
+              rows="3" 
+              required 
+              placeholder="Type your comment, inquiry, or update..."
+              style="width: 100%;"
+            ></textarea>
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" id="submitCommentBtn" class="btn btn-primary">Post Comment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/ticketDetail.js"></script>
+</body>
+</html>

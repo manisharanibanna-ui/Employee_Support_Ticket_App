@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email":"{{testEmployeeEmail}}","password":"{{testEmployeePassword}}"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 200 for valid employee credentials', function () { pm.response.to.have.status(200); });
+      pm.test('Returns Employee session details and redirect', function () {
+        const body = pm.response.json();
+        pm.expect(body.message).to.eql('Login successful.');
+        pm.expect(body.user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));
+        pm.expect(body.user.role).to.eql('Employee');
+        pm.expect(body.redirectUrl).to.eql('/employee-dashboard.html');
+      });
+    language: text/javascript
+order: 8000

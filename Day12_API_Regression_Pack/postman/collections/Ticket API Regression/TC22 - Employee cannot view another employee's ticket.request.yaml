@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 403 for out-of-scope ticket', function () { pm.response.to.have.status(403); });
+      pm.test('Explains ticket ownership restriction', function () {
+        pm.expect(pm.response.json().error).to.include('own tickets');
+      });
+    language: text/javascript
+order: 22000

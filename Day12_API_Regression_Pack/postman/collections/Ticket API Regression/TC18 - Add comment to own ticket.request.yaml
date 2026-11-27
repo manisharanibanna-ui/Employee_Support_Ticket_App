@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"content":"Synthetic QA regression comment."}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 201 for valid comment', function () { pm.response.to.have.status(201); });
+      pm.test('Returns created comment content', function () {
+        const body = pm.response.json();
+        pm.expect(body.message).to.eql('Comment posted successfully.');
+        pm.expect(body.comment.content).to.eql('Synthetic QA regression comment.');
+      });
+    language: text/javascript
+order: 18000

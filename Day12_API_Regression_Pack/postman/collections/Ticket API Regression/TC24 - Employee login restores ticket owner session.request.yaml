@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email":"{{testEmployeeEmail}}","password":"{{testEmployeePassword}}"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 200 for owner login', function () { pm.response.to.have.status(200); });
+      pm.test('Restores the primary employee identity', function () {
+        pm.expect(pm.response.json().user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));
+      });
+    language: text/javascript
+order: 24000

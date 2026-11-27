@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"content":"   "}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 400 for whitespace-only comment', function () { pm.response.to.have.status(400); });
+      pm.test('Explains comment validation failure', function () {
+        pm.expect(pm.response.json().error).to.eql('Comment content cannot be empty.');
+      });
+    language: text/javascript
+order: 19000

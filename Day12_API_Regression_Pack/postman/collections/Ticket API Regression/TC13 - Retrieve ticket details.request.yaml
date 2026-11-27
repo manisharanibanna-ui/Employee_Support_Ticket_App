@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tickets/{{ticketId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Returns HTTP 200 for owner', function () { pm.response.to.have.status(200); });
+      pm.test('Returns ticket, comments, and current user', function () {
+        const body = pm.response.json();
+        pm.expect(String(body.ticket.id)).to.eql(pm.collectionVariables.get('ticketId'));
+        pm.expect(body.comments).to.be.an('array');
+        pm.expect(body.user.email).to.eql(pm.collectionVariables.get('testEmployeeEmail'));
+      });
+    language: text/javascript
+order: 13000
